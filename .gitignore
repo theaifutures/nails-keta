@@ -1,0 +1,18 @@
+# secrets / local env
+.env
+*.env.local
+
+# runtime data
+*.db
+*.db-wal
+*.db-shm
+data/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# os / editor
+.DS_Store
+Thumbs.db
