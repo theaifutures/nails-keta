@@ -28,7 +28,7 @@ services:
     image: nginx:alpine
     restart: unless-stopped
     ports:
-      - "${NK_HTTP_PORT:-8090}:80"
+      - "${NK_HTTP_PORT:-8090}:8090"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
