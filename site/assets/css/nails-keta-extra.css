@@ -1,5 +1,118 @@
 /* Nails Keta — additions on top of the Webflow template CSS */
 
+/* ----- always-visible sticky navigation (injected by nails-keta.js) -----
+   The template's own .navbar is display:none and its links sit below a 100vh
+   hero, which made the site impossible to navigate. This replaces it. */
+.nk-nav {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 30px;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid #e3ddd5;
+  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.04);
+  font-family: Catamaran, sans-serif;
+  -webkit-backdrop-filter: saturate(180%) blur(6px);
+  backdrop-filter: saturate(180%) blur(6px);
+}
+.nk-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: #1a1a1a;
+  font-family: Roxboroughcf, Georgia, serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nk-nav-logo { width: 30px; height: 30px; display: block; }
+.nk-nav-links { display: flex; align-items: center; gap: 24px; }
+.nk-nav-links a {
+  text-decoration: none;
+  color: #1a1a1a;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.nk-nav-links a:hover { color: goldenrod; }
+.nk-nav-links a.active { border-bottom-color: goldenrod; }
+.nk-nav-cta {
+  background: #1a1a1a;
+  color: #fff !important;
+  border: 1px solid goldenrod;
+  padding: 9px 22px !important;
+  border-bottom: 1px solid goldenrod !important;
+}
+.nk-nav-cta:hover { background: goldenrod; color: #fff !important; }
+.nk-nav-cta.active { background: goldenrod; }
+.nk-nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 42px;
+  height: 38px;
+  background: none;
+  border: 1px solid #d8d1c7;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.nk-nav-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  margin: 0 auto;
+  background: #1a1a1a;
+}
+@media (max-width: 900px) {
+  .nk-nav { padding: 10px 18px; }
+  .nk-nav-brand { font-size: 17px; letter-spacing: 2px; }
+  .nk-nav-toggle { display: flex; }
+  .nk-nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: #fff;
+    border-bottom: 1px solid #e3ddd5;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
+  }
+  .nk-nav.open .nk-nav-links { max-height: 80vh; }
+  .nk-nav-links a {
+    padding: 15px 22px;
+    border-bottom: 1px solid #f0ece6;
+  }
+  .nk-nav-links a.active { border-bottom-color: #f0ece6; color: goldenrod; }
+  .nk-nav-cta {
+    margin: 12px 22px 16px;
+    text-align: center;
+    border-radius: 4px;
+  }
+}
+
+/* the template's own thin "REZERVONI" strip + the divided link-row nav are
+   both redundant now that the sticky nav carries every link */
+.home-section > a.div-block,
+.header-section > a.div-block { display: none !important; }
+.divided-nav.ffff { display: none !important; }
+/* drop the leftover "Made in Webflow" badge the template script injects */
+.w-webflow-badge { display: none !important; }
+
 /* floating WhatsApp button */
 .nk-wa-fab {
   position: fixed;
@@ -17,6 +130,9 @@
   transition: transform 0.15s ease;
 }
 .nk-wa-fab:hover { transform: scale(1.08); }
+
+/* shorter hero on the booking page so the wizard is visible without scrolling */
+.header-section.nk-book-hero { height: 44vh; min-height: 300px; }
 
 /* booking wizard (rezervo.html) */
 .nk-book-wrap {

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="utf-8" />
+    <title>Nails Keta — Paneli i Administrimit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/admin-assets/admin.css" />
+</head>
+<body>
+    <!-- login -->
+    <div id="view-login" class="login-wrap" style="display:none">
+        <div class="login-card">
+            <h1>Nails Keta</h1>
+            <p class="muted">Paneli i administrimit</p>
+            <form id="login-form">
+                <label for="login-user">Përdoruesi</label>
+                <input id="login-user" type="text" autocomplete="username" required />
+                <label for="login-pass">Fjalëkalimi</label>
+                <input id="login-pass" type="password" autocomplete="current-password" required />
+                <button type="submit">Hyr</button>
+                <p id="login-err" class="err" style="display:none"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- app -->
+    <div id="view-app" style="display:none">
+        <header class="topbar">
+            <strong>Nails Keta — Admin</strong>
+            <nav id="tabs">
+                <button data-tab="cal" class="on">Kalendari</button>
+                <button data-tab="bookings">Rezervimet <span id="badge-new" class="badge" style="display:none"></span></button>
+                <button data-tab="messages">Mesazhet <span id="badge-msg" class="badge" style="display:none"></span></button>
+                <button data-tab="services">Shërbimet</button>
+                <button data-tab="hours">Oraret</button>
+            </nav>
+            <button id="logout" class="ghost">Dil</button>
+        </header>
+
+        <main>
+            <!-- calendar -->
+            <section id="tab-cal" class="tab">
+                <div class="cal-head">
+                    <div class="cal-nav">
+                        <button id="cal-prev">&#8592;</button>
+                        <button id="cal-today">Sot</button>
+                        <button id="cal-next">&#8594;</button>
+                        <strong id="cal-label"></strong>
+                    </div>
+                    <p class="muted">Klikoni në një hapësirë boshe për të shtuar bllokim ose rezervim manual; klikoni një rezervim për detaje.</p>
+                </div>
+                <div class="cal-scroll">
+                    <div id="cal-grid" class="cal-grid"></div>
+                </div>
+            </section>
+
+            <!-- bookings list -->
+            <section id="tab-bookings" class="tab" style="display:none">
+                <div class="list-head">
+                    <h2>Rezervimet</h2>
+                    <select id="bk-filter">
+                        <option value="">Të gjitha</option>
+                        <option value="new">Të reja</option>
+                        <option value="confirmed">Të konfirmuara</option>
+                        <option value="cancelled">Të anuluara</option>
+                    </select>
+                </div>
+                <div id="bk-list"></div>
+            </section>
+
+            <!-- messages -->
+            <section id="tab-messages" class="tab" style="display:none">
+                <h2>Mesazhet nga formulari i kontaktit</h2>
+                <div id="msg-list"></div>
+            </section>
+
+            <!-- services -->
+            <section id="tab-services" class="tab" style="display:none">
+                <h2>Shërbimet &amp; Çmimet</h2>
+                <p class="muted">Ndryshoni emrin, kohëzgjatjen, çmimin ose çaktivizoni një shërbim — ndryshimet pasqyrohen menjëherë në faqen publike.</p>
+                <div id="svc-list"></div>
+                <h3>Shto shërbim të ri</h3>
+                <div id="svc-new"></div>
+            </section>
+
+            <!-- hours -->
+            <section id="tab-hours" class="tab" style="display:none">
+                <h2>Orari i punës</h2>
+                <p class="muted">Këto orare përcaktojnë se cilat termine u shfaqen klienteve.</p>
+                <div id="hours-form"></div>
+                <button id="hours-save">Ruaj oraret</button>
+                <span id="hours-ok" class="ok" style="display:none">U ruajt ✓</span>
+            </section>
+        </main>
+
+        <!-- side panel for event details / creation -->
+        <aside id="panel" class="panel" style="display:none">
+            <div class="panel-head">
+                <strong id="panel-title"></strong>
+                <button id="panel-close" class="ghost">&#10005;</button>
+            </div>
+            <div id="panel-body"></div>
+        </aside>
+    </div>
+
+    <script src="/admin-assets/admin.js"></script>
+</body>
+</html>

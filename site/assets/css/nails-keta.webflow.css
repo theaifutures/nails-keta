@@ -2657,7 +2657,7 @@ textarea.w-select {
 }
 
 .header-section {
-    background-image: linear-gradient(#00000036, #00000036), url("../img/Miami-Nail-Client.jpg");
+    background-image: linear-gradient(#00000036, #00000036), url("../img/nail-client.jpg");
     background-position: 0 0, 0%;
     background-size: auto, cover;
     background-attachment: scroll, fixed;
@@ -2681,7 +2681,7 @@ textarea.w-select {
 }
 
 .header-section.services.gggg {
-    background-image: linear-gradient(#00000052, #00000052), url("../img/Miami-Nail-Salon.jpg");
+    background-image: linear-gradient(#00000052, #00000052), url("../img/nail-salon.jpg");
     background-position: 0 0, 50%;
     background-size: auto, cover;
     background-attachment: scroll, fixed;
@@ -2693,7 +2693,7 @@ textarea.w-select {
 }
 
 .header-section.ddd {
-    background-image: linear-gradient(#00000047, #00000047), url("../img/Miami-Nails.jpg");
+    background-image: linear-gradient(#00000047, #00000047), url("../img/nails-photo.jpg");
     background-position: 0 0, 100%;
     background-size: auto, cover;
     background-attachment: scroll, fixed;
@@ -3610,7 +3610,7 @@ textarea.w-select {
 }
 
 .section-3 {
-    background-image: linear-gradient(#0000001a, #0000001a), url("../img/Autumn-Nails-Miami.jpg");
+    background-image: linear-gradient(#0000001a, #0000001a), url("../img/autumn-nails.jpg");
     background-position: 0 0, 50%;
     background-size: auto, cover;
     height: 100vh;
@@ -3618,7 +3618,7 @@ textarea.w-select {
 }
 
 .section-3.home {
-    background-image: linear-gradient(#0000000d, #0000000d), url("../img/Best-Gel-nails-in-Miami.jpg");
+    background-image: linear-gradient(#0000000d, #0000000d), url("../img/gel-nails-art.jpg");
 }
 
 .section-3.contac {
@@ -3632,7 +3632,7 @@ textarea.w-select {
 }
 
 .section-3.gal {
-    background-image: linear-gradient(#0003, #0003), url("../img/The-Best-nails-Miami.jpg");
+    background-image: linear-gradient(#0003, #0003), url("../img/best-nails-photo.jpg");
 }
 
 .div-block-25 {
@@ -4778,7 +4778,7 @@ textarea.w-select {
         line-height: 35px;
     }
     .header-section.services.gggg {
-        background-image: linear-gradient(#00000059, #00000059), url("../img/Miami-Nail-Salon.jpg");
+        background-image: linear-gradient(#00000059, #00000059), url("../img/nail-salon.jpg");
     }
     .div-block-15 {
         top: 156px;
@@ -5620,11 +5620,11 @@ textarea.w-select {
         padding-right: 60px;
     }
     .header-section {
-        background-image: linear-gradient(#0000, #0000), url("../img/Miami-Nail-Client.jpg");
+        background-image: linear-gradient(#0000, #0000), url("../img/nail-client.jpg");
         background-position: 0 0, 50% 100%;
     }
     .header-section.ddd {
-        background-image: linear-gradient(to bottom, null, null), url("../img/Miami-Nails.jpg");
+        background-image: linear-gradient(to bottom, null, null), url("../img/nails-photo.jpg");
         background-position: 0 0, 50%;
     }
     .div-block-15 {
@@ -5930,7 +5930,7 @@ textarea.w-select {
 
 @media screen and (max-width: 767px) {
     .home-section {
-        background-image: linear-gradient(to bottom, null, null), url("../img/Miami-Luxurious-Nail-Salon.jpg");
+        background-image: linear-gradient(to bottom, null, null), url("../img/salon-luxurious.jpg");
         background-position: 0 0, 50%;
     }
     .divided-nav {
@@ -5998,7 +5998,7 @@ textarea.w-select {
         padding-top: 100px;
     }
     .header-section {
-        background-image: linear-gradient(#0000002b, #0000002b), url("../img/Miami-Nail-Client.jpg");
+        background-image: linear-gradient(#0000002b, #0000002b), url("../img/nail-client.jpg");
         background-position: 0 0, 50% 100%;
     }
     .div-block-15 {
@@ -6347,7 +6347,7 @@ textarea.w-select {
         padding-right: 0;
     }
     .header-section {
-        background-image: linear-gradient(#00000045, #00000045), url("../img/Miami-Nail-Client.jpg");
+        background-image: linear-gradient(#00000045, #00000045), url("../img/nail-client.jpg");
         background-position: 0 0, 50%;
     }
     .header-section.contact.im {
@@ -6355,7 +6355,7 @@ textarea.w-select {
         background-position: 0 0, 30% 100%;
     }
     .header-section.services.gggg {
-        background-image: linear-gradient(#00000038, #00000038), url("../img/Miami-Nail-Salon.jpg");
+        background-image: linear-gradient(#00000038, #00000038), url("../img/nail-salon.jpg");
         background-position: 0 0, 30%;
     }
     .div-block-15 {
@@ -6510,7 +6510,7 @@ textarea.w-select {
         line-height: 75px;
     }
     .section-3.home {
-        background-image: linear-gradient(#0000, #0000), url("../img/Best-Gel-nails-in-Miami.jpg");
+        background-image: linear-gradient(#0000, #0000), url("../img/gel-nails-art.jpg");
         background-position: 0 0, 20%;
     }
     .section-3.contac {
@@ -6518,7 +6518,7 @@ textarea.w-select {
         background-position: 0 0, 50%;
     }
     .section-3.gal {
-        background-image: linear-gradient(to bottom, null, null), url("../img/The-Best-nails-Miami.jpg");
+        background-image: linear-gradient(to bottom, null, null), url("../img/best-nails-photo.jpg");
         background-position: 0 0, 0%;
     }
     .image-12 {

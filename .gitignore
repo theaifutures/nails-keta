@@ -13,6 +13,9 @@ __pycache__/
 *.pyc
 .venv/
 
+# dev artifacts
+.shots/
+
 # os / editor
 .DS_Store
 Thumbs.db

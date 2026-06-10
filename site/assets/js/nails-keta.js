@@ -1,9 +1,75 @@
-// Nails Keta — shared site behaviour: WhatsApp links, floating button, contact form.
+// Nails Keta — shared site behaviour: sticky nav, WhatsApp links, floating button, contact form.
 (function () {
   var NK = window.NK || {};
   var waHref = "https://wa.me/" + NK.whatsapp + "?text=" + encodeURIComponent(NK.waText || "");
 
+  // Always-visible sticky navigation, injected on every page (the template's own
+  // top navbar is display:none and its only links sit below a 100vh hero).
+  var NAV_LINKS = [
+    { href: "index.html", label: "Kreu" },
+    { href: "rreth-nesh.html", label: "Rreth Nesh" },
+    { href: "sherbimet.html", label: "Shërbimet" },
+    { href: "galeria.html", label: "Galeria" },
+    { href: "kontakt.html", label: "Kontakt" }
+  ];
+
+  function currentPage() {
+    var p = location.pathname.split("/").pop();
+    return p === "" ? "index.html" : p;
+  }
+
+  function buildNav() {
+    var here = currentPage();
+    var header = document.createElement("header");
+    header.className = "nk-nav";
+
+    var brand = document.createElement("a");
+    brand.className = "nk-nav-brand";
+    brand.href = "index.html";
+    brand.setAttribute("aria-label", "Nails Keta — Kreu");
+    var brandImg = document.createElement("img");
+    brandImg.src = "assets/img/favicon.svg";
+    brandImg.alt = "";
+    brandImg.className = "nk-nav-logo";
+    var brandTxt = document.createElement("span");
+    brandTxt.textContent = "Nails Keta";
+    brand.appendChild(brandImg);
+    brand.appendChild(brandTxt);
+
+    var toggle = document.createElement("button");
+    toggle.className = "nk-nav-toggle";
+    toggle.setAttribute("aria-label", "Hap menunë");
+    toggle.innerHTML = "<span></span><span></span><span></span>";
+
+    var nav = document.createElement("nav");
+    nav.className = "nk-nav-links";
+    NAV_LINKS.forEach(function (l) {
+      var a = document.createElement("a");
+      a.href = l.href;
+      a.textContent = l.label;
+      if (l.href === here) a.className = "active";
+      nav.appendChild(a);
+    });
+    var cta = document.createElement("a");
+    cta.href = "rezervo.html";
+    cta.textContent = "Rezervo";
+    cta.className = "nk-nav-cta" + (here === "rezervo.html" ? " active" : "");
+    nav.appendChild(cta);
+
+    toggle.addEventListener("click", function () {
+      header.classList.toggle("open");
+    });
+    nav.addEventListener("click", function () { header.classList.remove("open"); });
+
+    header.appendChild(brand);
+    header.appendChild(nav);
+    header.appendChild(toggle);
+    document.body.insertBefore(header, document.body.firstChild);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    buildNav();
+
     // any <a data-wa> becomes a WhatsApp deep link
     var links = document.querySelectorAll("a[data-wa]");
     for (var i = 0; i < links.length; i++) {
