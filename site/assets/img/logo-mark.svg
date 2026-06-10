@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260">
+  <!-- Nails Keta mark — compact polish bottle for the navbar -->
+  <g fill="none" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="113" y="18" width="34" height="46" rx="6"/>
+    <line x1="130" y1="64" x2="130" y2="92"/>
+    <path d="M125 92 L135 92 L132 118 L128 118 Z" fill="#1a1a1a"/>
+    <path d="M104 82 Q80 110 80 150 L80 196 Q80 224 108 224 L152 224 Q180 224 180 196 L180 150 Q180 110 156 82"/>
+    <path d="M88 152 Q130 138 172 152" stroke="#daa520"/>
+  </g>
+  <g fill="#daa520">
+    <path d="M198 60 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4 z"/>
+    <path d="M52 42 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+  </g>
+  <text x="130" y="252" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="5" fill="#1a1a1a">NAILS KETA</text>
+</svg>

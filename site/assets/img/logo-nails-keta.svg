@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <!-- Nails Keta — line-art polish bottle with wordmark, matching the template's hand-drawn style -->
+  <g fill="none" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- brush cap -->
+    <rect x="225" y="60" width="50" height="70" rx="8"/>
+    <line x1="250" y1="130" x2="250" y2="175"/>
+    <path d="M243 175 L257 175 L253 215 L247 215 Z" fill="#1a1a1a"/>
+    <!-- bottle body -->
+    <path d="M210 160 Q175 200 175 260 L175 330 Q175 370 215 370 L285 370 Q325 370 325 330 L325 260 Q325 200 290 160"/>
+    <!-- polish fill line -->
+    <path d="M185 265 Q250 245 315 265" stroke="#daa520"/>
+  </g>
+  <!-- sparkles -->
+  <g fill="#daa520">
+    <path d="M355 120 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6 z"/>
+    <path d="M140 95 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 z"/>
+    <path d="M370 220 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3 z"/>
+  </g>
+  <text x="250" y="435" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="52" letter-spacing="10" fill="#1a1a1a">NAILS KETA</text>
+  <text x="250" y="472" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" letter-spacing="7" fill="#daa520">TIRANË</text>
+</svg>

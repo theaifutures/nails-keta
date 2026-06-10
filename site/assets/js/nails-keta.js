@@ -1,0 +1,62 @@
+// Nails Keta — shared site behaviour: WhatsApp links, floating button, contact form.
+(function () {
+  var NK = window.NK || {};
+  var waHref = "https://wa.me/" + NK.whatsapp + "?text=" + encodeURIComponent(NK.waText || "");
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // any <a data-wa> becomes a WhatsApp deep link
+    var links = document.querySelectorAll("a[data-wa]");
+    for (var i = 0; i < links.length; i++) {
+      links[i].setAttribute("href", waHref);
+      links[i].setAttribute("target", "_blank");
+      links[i].setAttribute("rel", "noopener");
+    }
+
+    // floating WhatsApp button on every page
+    var fab = document.createElement("a");
+    fab.href = waHref;
+    fab.target = "_blank";
+    fab.rel = "noopener";
+    fab.className = "nk-wa-fab";
+    fab.setAttribute("aria-label", "Na shkruani në WhatsApp");
+    fab.innerHTML =
+      '<svg viewBox="0 0 32 32" width="30" height="30" fill="#fff" aria-hidden="true">' +
+      '<path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4 29l7.3-2.3c1.5.8 3.1 1.2 4.7 1.2 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.8c-1.5 0-3-.4-4.3-1.1l-.3-.2-4.3 1.4 1.4-4.2-.2-.3c-1.3-1.6-2-3.6-2-5.6 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.5 10-9.9 10zm5.4-7.3c-.3-.1-1.7-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1c-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5s0-.4 0-.5-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1.1 1-1.1 2.5 1.1 2.9 1.3 3.1c.2.2 2.2 3.4 5.4 4.8.8.3 1.4.5 1.8.7.8.2 1.5.2 2 .1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4z"/></svg>';
+    document.body.appendChild(fab);
+
+    // phone links get the configured number
+    var tels = document.querySelectorAll("a[data-tel]");
+    for (var j = 0; j < tels.length; j++) {
+      tels[j].setAttribute("href", "tel:" + NK.phoneHref);
+      if (tels[j].getAttribute("data-tel") === "text") tels[j].textContent = NK.phoneDisplay;
+    }
+
+    // contact form -> our backend (the template form is a static Webflow form)
+    var form = document.getElementById("nk-contact-form");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var wrapper = form.closest(".w-form");
+        var payload = {
+          name: (form.querySelector("#contact-name") || {}).value || "",
+          email: (form.querySelector("#contact-email") || {}).value || "",
+          message: (form.querySelector("#contact-message") || {}).value || "",
+          website: (form.querySelector("#nk-hp") || {}).value || ""
+        };
+        fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) { if (!r.ok) throw new Error("bad status"); return r.json(); })
+          .then(function () {
+            form.style.display = "none";
+            wrapper.querySelector(".w-form-done").style.display = "block";
+          })
+          .catch(function () {
+            wrapper.querySelector(".w-form-fail").style.display = "block";
+          });
+      });
+    }
+  });
+})();
