@@ -243,6 +243,7 @@
       ["Email", b.email],
       ["Data", b.date],
       ["Ora", fmtMin(b.start_min) + " - " + fmtMin(b.end_min)],
+      ["Kohëzgjatja", b.total_duration ? b.total_duration + " min" : ""],
       ["Shërbimet", (b.service_names || []).join(", ")],
       ["Çmimi", b.total_price ? b.total_price + " L" : ""],
       ["Shënim", b.note],
@@ -508,7 +509,7 @@
 
   function svcHeader() {
     var head = el("div", "svc-row head");
-    ["Emri", "Kategoria", "Minuta", "Çmimi (L)", "Aktiv", ""].forEach(function (t) {
+    ["Emri", "Kategoria", "Minuta", "Çmimi (L)", "Aktiv", "", ""].forEach(function (t) {
       head.appendChild(el("div", null, t));
     });
     return head;
@@ -539,9 +540,17 @@
             setTimeout(function () { save.textContent = "Ruaj"; }, 1500);
           }).catch(function (ex) { alert(ex.message); });
         });
+        var del = el("button", "ghost danger", "Fshi");
+        del.addEventListener("click", function () {
+          if (!confirm("Të fshihet shërbimi \"" + s.name + "\"? Rezervimet ekzistuese nuk preken.")) return;
+          api("DELETE", "/api/admin/services/" + s.id)
+            .then(renderServicesTab)
+            .catch(function (ex) { alert(ex.message); });
+        });
         [name, cat, dur, price].forEach(function (i) { row.appendChild(i); });
         row.appendChild(swLab);
         row.appendChild(save);
+        row.appendChild(del);
         list.appendChild(row);
       });
 
@@ -564,6 +573,7 @@
       [name, cat, dur, price].forEach(function (i) { row.appendChild(i); });
       row.appendChild(spacer);
       row.appendChild(add);
+      row.appendChild(el("div"));
       nw.appendChild(row);
     });
   }

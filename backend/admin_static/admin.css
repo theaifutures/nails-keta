@@ -145,7 +145,7 @@ main { padding: 18px; max-width: 1280px; margin: 0 auto; }
 /* services table */
 .svc-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 90px 110px 70px 90px;
+  grid-template-columns: 2fr 1fr 78px 100px 60px 78px 64px;
   gap: 8px;
   align-items: center;
   background: #fff;
@@ -154,6 +154,8 @@ main { padding: 18px; max-width: 1280px; margin: 0 auto; }
   margin-bottom: 6px;
   border-radius: 4px;
 }
+button.danger { border-color: #b3261e; color: #b3261e; }
+button.danger:hover { background: #b3261e; color: #fff; }
 .svc-row.head { background: none; border: none; font-size: 12px; color: #8e8987; padding-bottom: 0; }
 .svc-row input[type="text"] { width: 100%; }
 .svc-row input[type="number"] { width: 100%; }

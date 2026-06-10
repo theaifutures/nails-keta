@@ -80,8 +80,9 @@
       price += state.selected[k].price_lek;
       n++;
     });
-    // round up to 30-min slots (mirror of backend logic, display only)
-    state.duration = dur > 0 ? Math.ceil(dur / 30) * 30 : 0;
+    // actual total time — start times stay on the 30-min grid (that's the buffer),
+    // but a 45-min service must book exactly 45 min, not a padded hour
+    state.duration = dur;
     state.price = price;
     var tot = $("nk-total");
     if (n > 0) {

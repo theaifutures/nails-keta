@@ -67,6 +67,18 @@ def parse_date(s: str) -> date:
         raise HTTPException(status_code=422, detail="Datë e pavlefshme")
 
 
+def _names_for(row, svc: dict) -> list[str]:
+    """Service names for a booking: prefer the snapshot stored at booking time
+    (so a since-deleted service still shows its name), else resolve live."""
+    try:
+        snap = json.loads(row["services_names"] or "[]")
+    except (KeyError, TypeError, ValueError):
+        snap = []
+    if snap:
+        return snap
+    return [svc.get(i, "?") for i in json.loads(row["services_json"] or "[]")]
+
+
 def busy_intervals(conn, day: str, exclude_booking: int | None = None) -> list[tuple[int, int]]:
     rows = conn.execute(
         "SELECT start_min, end_min FROM bookings WHERE date=? AND status != 'cancelled'"
@@ -184,9 +196,12 @@ def create_booking(data: BookingIn, background: BackgroundTasks) -> dict:
         ).fetchall()
         if len(rows) != len(set(ids)):
             raise HTTPException(status_code=422, detail="Shërbim i panjohur")
-        duration = av.round_up_to_step(sum(r["duration_min"] for r in rows))
-        price = sum(r["price_lek"] for r in rows)
-        names = [r["name"] for r in rows]
+        by_id = {r["id"]: r for r in rows}
+        # actual total time — the start grid (30 min) already leaves a buffer,
+        # so we must NOT pad the duration (a 45-min service must book 45 min)
+        duration = sum(by_id[i]["duration_min"] for i in ids)
+        price = sum(by_id[i]["price_lek"] for i in ids)
+        names = [by_id[i]["name"] for i in ids]
         wh = db.get_working_hours(conn)
 
         end_min = data.start_min + duration
@@ -206,10 +221,11 @@ def create_booking(data: BookingIn, background: BackgroundTasks) -> dict:
                     raise HTTPException(status_code=409, detail="Orari u zu")
             cur = conn.execute(
                 "INSERT INTO bookings (date, start_min, end_min, customer_name, phone, email,"
-                " note, status, source, services_json, total_price, total_duration)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, 'new', 'web', ?, ?, ?)",
+                " note, status, source, services_json, services_names, total_price, total_duration)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, 'new', 'web', ?, ?, ?, ?)",
                 (day.isoformat(), data.start_min, end_min, data.name.strip(), data.phone.strip(),
-                 data.email.strip(), data.note.strip(), json.dumps(ids), price, duration),
+                 data.email.strip(), data.note.strip(), json.dumps(ids), json.dumps(names),
+                 price, duration),
             )
             booking_id = cur.lastrowid
             conn.execute("COMMIT")
@@ -300,7 +316,7 @@ def admin_agenda(request: Request) -> dict:
     out_b = []
     for r in bookings:
         d = dict(r)
-        d["service_names"] = [svc.get(i, "?") for i in json.loads(r["services_json"] or "[]")]
+        d["service_names"] = _names_for(r, svc)
         out_b.append(d)
     return {"bookings": out_b, "blocks": [dict(r) for r in blocks]}
 
@@ -321,7 +337,7 @@ def admin_bookings(request: Request) -> list[dict]:
     out = []
     for r in rows:
         d = dict(r)
-        d["service_names"] = [svc.get(i, "?") for i in json.loads(r["services_json"] or "[]")]
+        d["service_names"] = _names_for(r, svc)
         out.append(d)
     return out
 
@@ -358,17 +374,20 @@ def admin_create_booking(data: ManualBookingIn, request: Request) -> dict:
         price = 0
         duration = data.duration_min or 0
         ids: list[int] = []
+        names: list[str] = []
         if data.services:
             ids = data.services
             rows = conn.execute(
-                f"SELECT id, duration_min, price_lek FROM services"
+                f"SELECT id, name, duration_min, price_lek FROM services"
                 f" WHERE id IN ({','.join('?' * len(ids))})", ids
             ).fetchall()
             if len(rows) != len(set(ids)):
                 raise HTTPException(status_code=422, detail="Shërbim i panjohur")
-            price = sum(r["price_lek"] for r in rows)
+            by_id = {r["id"]: r for r in rows}
+            price = sum(by_id[i]["price_lek"] for i in ids)
+            names = [by_id[i]["name"] for i in ids]
             if not duration:
-                duration = av.round_up_to_step(sum(r["duration_min"] for r in rows))
+                duration = sum(by_id[i]["duration_min"] for i in ids)
         if not duration:
             raise HTTPException(status_code=422, detail="Zgjidhni shërbime ose kohëzgjatje")
         end_min = data.start_min + duration
@@ -380,10 +399,11 @@ def admin_create_booking(data: ManualBookingIn, request: Request) -> dict:
                     raise HTTPException(status_code=409, detail="Orari u zu nga një rezervim tjetër")
             cur = conn.execute(
                 "INSERT INTO bookings (date, start_min, end_min, customer_name, phone, email,"
-                " note, status, source, services_json, total_price, total_duration)"
-                " VALUES (?, ?, ?, ?, ?, '', ?, 'confirmed', 'manual', ?, ?, ?)",
+                " note, status, source, services_json, services_names, total_price, total_duration)"
+                " VALUES (?, ?, ?, ?, ?, '', ?, 'confirmed', 'manual', ?, ?, ?, ?)",
                 (day.isoformat(), data.start_min, end_min, data.name.strip(),
-                 data.phone.strip(), data.note.strip(), json.dumps(ids), price, duration),
+                 data.phone.strip(), data.note.strip(), json.dumps(ids), json.dumps(names),
+                 price, duration),
             )
             booking_id = cur.lastrowid
             conn.execute("COMMIT")
@@ -454,6 +474,18 @@ def admin_patch_service(service_id: int, data: ServicePatch, request: Request) -
     with db.connect() as conn:
         cur = conn.execute(f"UPDATE services SET {sets} WHERE id=?",  # noqa: S608
                            (*fields.values(), service_id))
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Shërbimi nuk u gjet")
+    return {"ok": True}
+
+
+@app.delete("/api/admin/services/{service_id}")
+def admin_delete_service(service_id: int, request: Request) -> dict:
+    auth.require_admin(request)
+    # safe to hard-delete: existing bookings keep their own price/duration and a
+    # snapshot of the service names, so history stays intact.
+    with db.connect() as conn:
+        cur = conn.execute("DELETE FROM services WHERE id=?", (service_id,))
         if cur.rowcount == 0:
             raise HTTPException(status_code=404, detail="Shërbimi nuk u gjet")
     return {"ok": True}

@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     status         TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','confirmed','cancelled')),
     source         TEXT NOT NULL DEFAULT 'web' CHECK(source IN ('web','manual')),
     services_json  TEXT NOT NULL DEFAULT '[]',
+    services_names TEXT NOT NULL DEFAULT '[]',
     total_price    INTEGER NOT NULL DEFAULT 0,
     total_duration INTEGER NOT NULL DEFAULT 0
 );
@@ -103,6 +104,10 @@ def connect() -> sqlite3.Connection:
 def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # migrate older DBs that predate the services_names snapshot column
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(bookings)")}
+        if "services_names" not in cols:
+            conn.execute("ALTER TABLE bookings ADD COLUMN services_names TEXT NOT NULL DEFAULT '[]'")
         if conn.execute("SELECT COUNT(*) FROM services").fetchone()[0] == 0:
             conn.executemany(
                 "INSERT INTO services (name, category, duration_min, price_lek, description, sort_order)"

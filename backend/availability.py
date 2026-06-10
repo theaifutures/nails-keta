@@ -10,9 +10,9 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Tirane")
-SLOT_STEP = 30          # minutes between offered start times
-LEAD_MIN = 60           # same-day bookings need at least this much notice
-HORIZON_DAYS = 60       # bookable window from today
+SLOT_STEP = 30          # minutes between offered start times (keeps a natural buffer)
+LEAD_MIN = 15           # same-day bookings need at least this much notice
+HORIZON_DAYS = 60       # bookable window from today (~2 months; not mock data)
 
 
 def now_local() -> datetime:
