@@ -48,9 +48,11 @@
     $("view-login").style.display = "flex";
     $("view-app").style.display = "none";
   }
+  var _wired = false;
   function showApp() {
     $("view-login").style.display = "none";
     $("view-app").style.display = "block";
+    if (!_wired) { wireGalleryUpload(); _wired = true; }
     initWeek();
     loadServices().then(renderCalendar);
     refreshBadges();
@@ -87,6 +89,7 @@
       if (name === "bookings") loadBookings();
       if (name === "messages") loadMessages();
       if (name === "services") renderServicesTab();
+      if (name === "gallery") renderGalleryTab();
       if (name === "hours") renderHoursTab();
     });
   }
@@ -575,6 +578,75 @@
       row.appendChild(add);
       row.appendChild(el("div"));
       nw.appendChild(row);
+    });
+  }
+
+  // ---------------------------------------------------------------- gallery tab
+  function renderGalleryTab() {
+    api("GET", "/api/admin/gallery").then(function (items) {
+      var grid = $("gal-grid");
+      grid.textContent = "";
+      if (!items.length) {
+        grid.appendChild(el("p", "muted", "Ende pa foto. Ngarkoni të parën më sipër."));
+        return;
+      }
+      items.forEach(function (it) {
+        var cell = el("div", "gal-cell");
+        var img = document.createElement("img");
+        img.src = it.url;
+        img.alt = it.caption || "";
+        img.loading = "lazy";
+        cell.appendChild(img);
+        if (it.caption) cell.appendChild(el("div", "gal-cap", it.caption));
+        var del = el("button", "ghost danger", "Fshi");
+        del.addEventListener("click", function () {
+          if (!confirm("Të fshihet kjo foto nga galeria?")) return;
+          api("DELETE", "/api/admin/gallery/" + it.id)
+            .then(renderGalleryTab)
+            .catch(function (ex) { alert(ex.message); });
+        });
+        cell.appendChild(del);
+        grid.appendChild(cell);
+      });
+    }).catch(function () {});
+  }
+
+  function wireGalleryUpload() {
+    var fileInput = $("gal-file");
+    var label = document.querySelector("label[for='gal-file']");
+    fileInput.addEventListener("change", function () {
+      label.textContent = fileInput.files.length
+        ? fileInput.files.length + " foto të zgjedhura" : "Zgjidh foto…";
+    });
+    $("gal-upload").addEventListener("click", function () {
+      var files = fileInput.files;
+      if (!files.length) { alert("Zgjidhni të paktën një foto."); return; }
+      var caption = $("gal-caption").value;
+      var status = $("gal-status");
+      var btn = $("gal-upload");
+      btn.disabled = true;
+      var done = 0, failed = 0;
+      var queue = Array.prototype.slice.call(files);
+      function next() {
+        if (!queue.length) {
+          btn.disabled = false;
+          status.textContent = "U ngarkuan " + done + (failed ? " (" + failed + " dështuan)" : "");
+          fileInput.value = ""; $("gal-caption").value = "";
+          label.textContent = "Zgjidh foto…";
+          renderGalleryTab();
+          return;
+        }
+        var f = queue.shift();
+        status.textContent = "Duke ngarkuar… (" + (done + failed + 1) + "/" + files.length + ")";
+        var fd = new FormData();
+        fd.append("file", f);
+        fd.append("caption", caption);
+        fetch("/api/admin/gallery", { method: "POST", body: fd })
+          .then(function (r) { if (!r.ok) throw new Error(); done++; })
+          .catch(function () { failed++; })
+          .then(next);
+      }
+      next();
     });
   }
 

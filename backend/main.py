@@ -10,6 +10,7 @@ import logging
 import os
 import pathlib
 import re
+import secrets
 from datetime import date, timedelta
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -37,7 +38,8 @@ import auth  # noqa: E402
 import availability as av  # noqa: E402
 import db  # noqa: E402
 import emailer  # noqa: E402
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response  # noqa: E402
+from fastapi import (BackgroundTasks, FastAPI, File, Form, HTTPException,  # noqa: E402
+                     Request, Response, UploadFile)
 from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -111,6 +113,64 @@ def list_services() -> list[dict]:
             " FROM services WHERE active=1 ORDER BY sort_order, id"
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+@app.get("/api/gallery")
+def list_gallery() -> list[dict]:
+    with db.connect() as conn:
+        rows = conn.execute(
+            "SELECT id, filename, caption FROM gallery_images ORDER BY sort_order, id"
+        ).fetchall()
+    return [{"id": r["id"], "url": "/gallery-media/" + r["filename"], "caption": r["caption"]}
+            for r in rows]
+
+
+ALLOWED_IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+MAX_IMG_BYTES = 8 * 1024 * 1024
+
+
+@app.get("/api/admin/gallery")
+def admin_list_gallery(request: Request) -> list[dict]:
+    auth.require_admin(request)
+    return list_gallery()
+
+
+@app.post("/api/admin/gallery")
+async def admin_upload_gallery(request: Request, file: UploadFile = File(...),
+                               caption: str = Form("")) -> dict:
+    auth.require_admin(request)
+    ext = pathlib.Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_IMG_EXT:
+        raise HTTPException(status_code=422, detail="Lloji i figurës nuk pranohet (jpg, png, webp, gif)")
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=422, detail="Skedar bosh")
+    if len(data) > MAX_IMG_BYTES:
+        raise HTTPException(status_code=413, detail="Figura është shumë e madhe (max 8 MB)")
+    db.GALLERY_DIR.mkdir(parents=True, exist_ok=True)
+    fname = "g_" + secrets.token_hex(8) + ext
+    (db.GALLERY_DIR / fname).write_bytes(data)
+    with db.connect() as conn:
+        nxt = conn.execute("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM gallery_images").fetchone()[0]
+        cur = conn.execute(
+            "INSERT INTO gallery_images (filename, caption, sort_order) VALUES (?, ?, ?)",
+            (fname, caption.strip()[:200], nxt),
+        )
+    return {"ok": True, "id": cur.lastrowid, "url": "/gallery-media/" + fname}
+
+
+@app.delete("/api/admin/gallery/{image_id}")
+def admin_delete_gallery(image_id: int, request: Request) -> dict:
+    auth.require_admin(request)
+    with db.connect() as conn:
+        row = conn.execute("SELECT filename FROM gallery_images WHERE id=?", (image_id,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Figura nuk u gjet")
+        conn.execute("DELETE FROM gallery_images WHERE id=?", (image_id,))
+    f = db.GALLERY_DIR / row["filename"]
+    if f.is_file():
+        f.unlink()
+    return {"ok": True}
 
 
 @app.get("/api/availability/days")
@@ -577,5 +637,7 @@ def admin_index() -> FileResponse:
     return FileResponse(ADMIN_DIR / "index.html")
 
 
+db.GALLERY_DIR.mkdir(parents=True, exist_ok=True)  # must exist before StaticFiles mounts it
 app.mount("/admin-assets", StaticFiles(directory=ADMIN_DIR), name="admin-assets")
+app.mount("/gallery-media", StaticFiles(directory=db.GALLERY_DIR), name="gallery-media")
 app.mount("/", StaticFiles(directory=SITE_DIR, html=True), name="site")

@@ -161,6 +161,47 @@ button.danger:hover { background: #b3261e; color: #fff; }
 .svc-row input[type="number"] { width: 100%; }
 .svc-row label.sw { display: flex; gap: 5px; align-items: center; font-size: 13px; }
 
+/* gallery tab */
+.gallery-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0 18px;
+}
+.upload-btn {
+  display: inline-block;
+  border: 1px solid #1a1a1a;
+  border-radius: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  background: #fff;
+}
+.gallery-upload input[type="text"] { flex: 1; min-width: 200px; }
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.gal-cell {
+  background: #fff;
+  border: 1px solid #e3ddd5;
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gal-cell img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.gal-cap { font-size: 13px; color: #555; }
+.gal-cell .danger { align-self: flex-start; }
+
 /* hours */
 .hours-row {
   display: grid;

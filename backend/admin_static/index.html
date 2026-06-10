@@ -34,6 +34,7 @@
                 <button data-tab="bookings">Rezervimet <span id="badge-new" class="badge" style="display:none"></span></button>
                 <button data-tab="messages">Mesazhet <span id="badge-msg" class="badge" style="display:none"></span></button>
                 <button data-tab="services">Shërbimet</button>
+                <button data-tab="gallery">Galeria</button>
                 <button data-tab="hours">Oraret</button>
             </nav>
             <button id="logout" class="ghost">Dil</button>
@@ -83,6 +84,20 @@
                 <div id="svc-list"></div>
                 <h3>Shto shërbim të ri</h3>
                 <div id="svc-new"></div>
+            </section>
+
+            <!-- gallery -->
+            <section id="tab-gallery" class="tab" style="display:none">
+                <h2>Galeria</h2>
+                <p class="muted">Ngarkoni foto të reja ose fshini ato ekzistuese — ndryshimet shfaqen menjëherë në faqen publike të galerisë.</p>
+                <div class="gallery-upload">
+                    <label for="gal-file" class="upload-btn">Zgjidh foto…</label>
+                    <input id="gal-file" type="file" accept="image/*" multiple style="display:none" />
+                    <input id="gal-caption" type="text" placeholder="Përshkrim (opsionale)" />
+                    <button id="gal-upload">Ngarko</button>
+                    <span id="gal-status" class="muted"></span>
+                </div>
+                <div id="gal-grid" class="gallery-grid"></div>
             </section>
 
             <!-- hours -->

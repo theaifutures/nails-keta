@@ -78,6 +78,22 @@ docker compose up -d --build
 - `site/assets/js/config.js` — WhatsApp number, phone, email, address shown on the site.
 - Working hours/services/prices — edit in the admin, stored in SQLite (`data/`).
 
+## Data persistence
+
+All data — services, prices, working hours, bookings, contact messages, and
+gallery images — lives in **one SQLite database** (`data/nails-keta.db`) plus the
+uploaded gallery files in `data/gallery/`. Nothing is hard-coded: the Services
+and Gallery pages render from the database, so admin edits show immediately and a
+customer booking never removes a service.
+
+- **Locally**, the database is a file under `data/` that survives restarts. It is
+  only ever reset if that file is manually deleted.
+- **On the VPS**, `data/` is a Docker **named volume** (`nkdata`). Container
+  restarts, rebuilds, and redeploys (`git pull` + `docker compose up -d --build`)
+  do **not** touch the volume, so all bookings/services/images persist. The DB is
+  only lost if you explicitly remove the volume (`docker volume rm`).
+- First run seeds 11 services + a starter gallery; after that the admin owns the data.
+
 ## Timezone
 
 Everything is local Europe/Tirane wall-clock time. Times are stored as

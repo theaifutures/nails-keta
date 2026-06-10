@@ -33,7 +33,8 @@
     if (h) return h + (h === 1 ? " orë" : " orë");
     return r + " min";
   }
-  function fmtPrice(p) { return p.toLocaleString("de-DE") + " L"; }
+  // "1 000 L" with a non-breaking space, consistent across the whole site
+  function fmtPrice(p) { return String(p).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " L"; }
   function isoDate(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
   function api(path) {
     return fetch(path).then(function (r) {

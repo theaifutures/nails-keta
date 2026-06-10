@@ -8,10 +8,15 @@ Single-location business — no UTC conversion anywhere.
 import json
 import os
 import pathlib
+import shutil
 import sqlite3
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DB_PATH = pathlib.Path(os.environ.get("NK_DB", ROOT / "data" / "nails-keta.db"))
+# uploaded/seed gallery images live next to the DB so a single persistent
+# volume (the Docker `nkdata` volume on the VPS) keeps BOTH across redeploys
+GALLERY_DIR = DB_PATH.parent / "gallery"
+SEED_IMG_DIR = ROOT / "site" / "assets" / "img"
 
 DEFAULT_WORKING_HOURS = {
     # weekday 0=Monday .. 6=Sunday; minutes from midnight; null = closed
@@ -37,6 +42,27 @@ SEED_SERVICES = [
     ("Dyllë — vetulla", "Dyllë", 15, 400, "Formësim i vetullave me dyllë.", 9),
     ("Dyllë — krahë", "Dyllë", 30, 800, "Heqje qimesh me dyllë për krahët.", 10),
     ("Dyllë — këmbë të plota", "Dyllë", 45, 1200, "Heqje qimesh me dyllë për këmbët e plota.", 11),
+]
+
+# (source filename in site/assets/img, caption) — copied into GALLERY_DIR on first
+# init so the gallery isn't empty; the admin then adds/removes freely
+SEED_GALLERY = [
+    ("art_of_nails.jpg", "Nail art"),
+    ("artistic_manicure.jpg", "Manikyr artistik"),
+    ("marble_nails.jpg", "Thonj mermer"),
+    ("floral_manicure.jpg", "Manikyr me lule"),
+    ("pink_ombre.jpg", "Ombre rozë"),
+    ("nude_classic.jpg", "Nude klasik"),
+    ("butterfly_nails.jpg", "Thonj me flutura"),
+    ("wedding_nails.jpg", "Thonj nusërie"),
+    ("classy_french.jpg", "French elegant"),
+    ("pedicure_french.jpg", "Pedikyr french"),
+    ("red_matte_nails.jpg", "Thonj të kuq mat"),
+    ("neon_nails.jpg", "Thonj neon"),
+    ("cat_eye_nails.jpg", "Thonj cat-eye"),
+    ("golden_nails.jpg", "Thonj të artë"),
+    ("white_classic_manicure.jpg", "Manikyr klasik"),
+    ("pink_pedicure.jpg", "Pedikyr rozë"),
 ]
 
 SCHEMA = """
@@ -85,6 +111,13 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     message    TEXT NOT NULL,
     read       INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS gallery_images (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    filename   TEXT NOT NULL,
+    caption    TEXT NOT NULL DEFAULT '',
+    sort_order INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -119,6 +152,28 @@ def init_db() -> None:
                 "INSERT INTO settings (key, value) VALUES ('working_hours', ?)",
                 (json.dumps(DEFAULT_WORKING_HOURS),),
             )
+        _seed_gallery(conn)
+
+
+def _seed_gallery(conn: sqlite3.Connection) -> None:
+    """First-run only: copy the curated images into the persistent gallery dir
+    and register them, so the public gallery isn't empty. Idempotent."""
+    if conn.execute("SELECT COUNT(*) FROM gallery_images").fetchone()[0] != 0:
+        return
+    GALLERY_DIR.mkdir(parents=True, exist_ok=True)
+    order = 0
+    for src_name, caption in SEED_GALLERY:
+        src = SEED_IMG_DIR / src_name
+        if not src.is_file():
+            continue
+        dest = GALLERY_DIR / src_name
+        if not dest.is_file():
+            shutil.copy2(src, dest)
+        order += 1
+        conn.execute(
+            "INSERT INTO gallery_images (filename, caption, sort_order) VALUES (?, ?, ?)",
+            (src_name, caption, order),
+        )
 
 
 def get_working_hours(conn: sqlite3.Connection) -> dict:

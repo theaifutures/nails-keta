@@ -131,8 +131,77 @@
 }
 .nk-wa-fab:hover { transform: scale(1.08); }
 
-/* shorter hero on the booking page so the wizard is visible without scrolling */
-.header-section.nk-book-hero { height: 44vh; min-height: 300px; }
+/* ----- dynamic Services page (rendered from /api/services) ----- */
+.nk-svc-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 64px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 26px 26px 0;
+}
+.nk-svc-cat .heading-41 {
+  font-family: Roxboroughcf, Georgia, serif;
+  font-size: 30px;
+  margin: 0 0 6px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #1a1a1a;
+}
+.nk-svc-cat .div-block-24 { margin-top: 16px; }
+.nk-svc-cat .div-block-23 { min-width: 0; flex: 1 1 auto; }
+.nk-svc-desc { margin: 3px 0 0; }
+.nk-svc-desc .heading-34 { margin: 4px 0; line-height: 1.5; }
+.nk-svc-desc .heading-36 { margin: 0; font-size: 13px; }
+@media (max-width: 800px) { .nk-svc-cats { grid-template-columns: 1fr; gap: 26px; padding: 20px 18px 0; } }
+
+/* ----- dynamic Gallery (rendered from /api/gallery) + lightbox ----- */
+.nk-gallery-empty { text-align: center; padding: 50px 0; }
+.nk-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+.nk-lightbox.open { display: flex; }
+.nk-lightbox img { max-width: 92vw; max-height: 86vh; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
+.nk-lightbox .nk-lb-close {
+  position: absolute;
+  top: 18px;
+  right: 26px;
+  color: #fff;
+  font-size: 40px;
+  line-height: 1;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+.nk-lightbox .nk-lb-cap {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #fff;
+  font-family: Catamaran, sans-serif;
+  letter-spacing: 1px;
+}
+
+/* shorter, readable hero on the booking page (black title, no overlap).
+   Specific enough to beat .header-section.contact.im's photo background. */
+.header-section.contact.im.nk-book-hero {
+  height: auto;
+  min-height: 0;
+  background: #f5f0f0;
+  background-image: none;
+  padding: 34px 20px 26px;
+}
+.nk-book-hero .div-block-15 { position: static; top: 0; }
+.nk-book-hero .heading-24 { color: #8e8987; }
+.nk-book-hero .heading-25 { color: #1a1a1a; margin-bottom: 0; }
 
 /* booking wizard (rezervo.html) */
 .nk-book-wrap {
